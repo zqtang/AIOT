@@ -1,0 +1,61 @@
+# AIOT MQTT网关配置文件
+
+spring:
+  application:
+    name: aiot-gateway-mqtt
+
+# MQTT Broker配置
+aiot:
+  mqtt:
+    # MQTT服务端口，默认1883
+    port: 1883
+    # 最大连接数
+    maxConnections: 100000
+    # 消息最大大小（字节）
+    maxMessageSize: 65536
+    # 心跳间隔（秒）
+    heartbeatInterval: 60
+    # 持久化会话超时时间（秒）
+    persistenceTimeout: 3600
+    # SSL/TLS配置
+    ssl:
+      enabled: false
+      keystorePath: classpath:keystore.jks
+      keystorePassword: changeit
+      truststorePath: classpath:truststore.jks
+      truststorePassword: changeit
+    # 认证配置
+    auth:
+      enabled: true
+      # 认证类型：internal=内置认证，ldap=LDAP认证
+      type: internal
+    # 主题配置
+    topic:
+      # 遥测数据主题模板
+      telemetry: devices/{deviceId}/telemetry
+      # 属性上报主题模板
+      attributes: devices/{deviceId}/attributes
+      # RPC命令主题模板
+      rpc: devices/{deviceId}/rpc
+      # RPC响应主题模板
+      rpcResponse: devices/{deviceId}/rpc/response
+      # 心跳主题模板
+      heartbeat: devices/{deviceId}/heartbeat
+    # 消息处理配置
+    message:
+      # 消息最大重试次数
+      maxRetries: 3
+      # 消息过期时间（秒）
+      expiration: 3600
+      # QoS级别：0=最多一次，1=至少一次，2=恰好一次
+      defaultQos: 1
+
+# 服务端口
+server:
+  port: 1883
+
+# 日志配置
+logging:
+  level:
+    com.aiot.gateway.mqtt: DEBUG
+    io.moquette: DEBUG

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- AIOT平台父POM - Spring Cloud Alibaba微服务架构 -->
+
+    <!-- 父项目坐标 -->
+    <groupId>com.aiot</groupId>
+    <artifactId>aiot-platform</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>AIOT平台</name>
+    <description>AIOT物联网平台 - 基于Spring Cloud Alibaba的微服务架构</description>
+
+    <!-- 继承Spring Boot父项目 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Spring Cloud Alibaba版本管理 -->
+    <modules>
+        <!-- 公共模块 - 包含通用工具类和安全组件 -->
+        <module>aiot-common</module>
+        <!-- API网关 - 统一入口，路由转发 -->
+        <module>aiot-gateway</module>
+        <!-- 设备服务 - 设备注册、分组、状态监控 -->
+        <module>aiot-device</module>
+        <!-- 数据服务 - 设备数据采集、存储、分析 -->
+        <module>aiot-data</module>
+        <!-- 规则服务 - 规则引擎、场景联动 -->
+        <module>aiot-rule</module>
+        <!-- 告警服务 - 告警规则、通知管理 -->
+        <module>aiot-alarm</module>
+        <!-- 用户服务 - 用户、角色、权限管理 -->
+        <module>aiot-user</module>
+        <!-- 可视化服务 - 仪表盘、数据展示 -->
+        <module>aiot-visual</module>
+    </modules>
+
+    <!-- 统一属性配置 -->
+    <properties>
+        <!-- Java版本 -->
+        <java.version>17</java.version>
+        <!-- 编码格式 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Spring Cloud Alibaba版本 - 2023年稳定版 -->
+        <spring-cloud-alibaba.version>2023.0.1.2</spring-cloud-alibaba.version>
+
+        <!-- Spring Cloud版本 -->
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+
+        <!-- MyBatis-Plus版本 -->
+        <mybatis-plus.version>3.5.6</mybatis-plus.version>
+
+        <!-- Redis客户端版本 -->
+        <redis.version>2.14.1</redis.version>
+
+        <!-- Kafka客户端版本 -->
+        <kafka.version>3.6.1</kafka.version>
+
+        <!-- JWT版本 -->
+        <jjwt.version>0.12.5</jjwt.version>
+
+        <!-- Swagger版本 -->
+        <swagger.version>2.2.22</swagger.version>
+
+        <!-- 数据库驱动版本 -->
+        <mysql.version>8.0.33</mysql.version>
+
+        <!-- Lombok版本 -->
+        <lombok.version>1.18.30</lombok.version>
+
+        <!-- Hutool工具库版本 -->
+        <hutool.version>5.8.26</hutool.version>
+
+        <!-- 告警通知版本 -->
+        <notification.version>1.0.0</notification.version>
+    </properties>
+
+    <!-- 依赖版本管理 - 子模块自动继承 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud Alibaba微服务依赖 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Spring Cloud微服务依赖 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- MyBatis-Plus ORM框架 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- MySQL数据库驱动 -->
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.version}</version>
+            </dependency>
+
+            <!-- Redis分布式缓存 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-redis</artifactId>
+                <version>${redis.version}</version>
+            </dependency>
+
+            <!-- Kafka消息队列 -->
+            <dependency>
+                <groupId>org.springframework.kafka</groupId>
+                <artifactId>spring-kafka</artifactId>
+                <version>${kafka.version}</version>
+            </dependency>
+
+            <!-- JWT令牌处理 -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+
+            <!-- Swagger API文档 -->
+            <dependency>
+                <groupId>io.springfox</groupId>
+                <artifactId>springfox-boot-starter</artifactId>
+                <version>${swagger.version}</version>
+            </dependency>
+
+            <!-- Lombok工具 -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
+
+            <!-- Hutool工具库 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- AIOT公共模块 -->
+            <dependency>
+                <groupId>com.aiot</groupId>
+                <artifactId>aiot-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 构建配置 -->
+    <build>
+        <!-- 统一插件管理 -->
+        <pluginManagement>
+            <plugins>
+                <!-- Spring Boot Maven插件 -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>3.2.5</version>
+                    <configuration>
+                        <!-- 打包可执行JAR -->
+                        <executable>true</executable>
+                        <!-- 排除依赖JAR以减小体积 -->
+                        <excludeDevtools>true</excludeDevtools>
+                    </configuration>
+                </plugin>
+
+                <!-- Maven编译插件 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                    <configuration>
+                        <source>${java.version}</source>
+                        <target>${java.version}</target>
+                        <encoding>${project.build.sourceEncoding}</encoding>
+                    </configuration>
+                </plugin>
+
+                <!-- Maven打包插件 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.2.5</version>
+                    <configuration>
+                        <skipTests>false</skipTests>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <!-- 所有模块通用的资源过滤配置 -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+
+    <!-- Maven仓库配置 -->
+    <repositories>
+        <!-- 阿里云公共仓库 - 加速依赖下载 -->
+        <repository>
+            <id>aliyun-public</id>
+            <url>https://maven.aliyun.com/repository/public</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <!-- Spring仓库 -->
+        <repository>
+            <id>spring-milestones</id>
+            <url>https://repo.spring.io/milestone</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
+    <!-- 插件仓库配置 -->
+    <pluginRepositories>
+        <pluginRepository>
+            <id>aliyun-plugin</id>
+            <url>https://maven.aliyun.com/repository/plugin</url>
+        </pluginRepository>
+    </pluginRepositories>
+
+</project>

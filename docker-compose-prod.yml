@@ -1,0 +1,301 @@
+# AIOT平台Docker Compose生产环境配置文件
+# 版本: 3.8
+# 描述: 用于生产环境部署，启用高可用配置和资源限制
+
+version: '3.8'
+
+services:
+  # ============================================
+  # MySQL 8.0 数据库服务（生产环境）
+  # ============================================
+  mysql:
+    image: mysql:8.0
+    container_name: aiot-mysql-prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - mysql_data_prod:/var/lib/mysql
+      - ./deploy/docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - aiot-network-prod
+    # 资源限制配置
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: always
+    # ulimit配置，优化MySQL性能
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 10240
+        hard: 10240
+
+  # ============================================
+  # InfluxDB 2.x 时序数据库服务（生产环境）
+  # ============================================
+  influxdb:
+    image: influxdb:2.7
+    container_name: aiot-influxdb-prod
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: aiot
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - influxdb_data_prod:/var/lib/influxdb2
+    ports:
+      - "8086:8086"
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  # ============================================
+  # Redis 7.x 缓存服务（生产环境）
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: aiot-redis-prod
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory 1gb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data_prod:/data
+      - ./deploy/docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    ports:
+      - "6379:6379"
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  # ============================================
+  # Zookeeper 服务（生产环境）
+  # ============================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: aiot-zookeeper-prod
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    restart: always
+
+  # ============================================
+  # Kafka 消息队列服务（生产环境）
+  # ============================================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: aiot-kafka-prod
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # 生产环境Kafka性能优化配置
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_MESSAGE_MAX_BYTES: 10485760
+    volumes:
+      - kafka_data_prod:/var/lib/kafka/data
+    ports:
+      - "9092:9092"
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  # ============================================
+  # Nacos 配置中心（生产环境）
+  # ============================================
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: aiot-nacos-prod
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_USER: ${MYSQL_USER}
+      MYSQL_SERVICE_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_SERVICE_DB_NAME: ${MYSQL_DATABASE}
+      # JVM生产环境优化配置
+      JVM_XMS: 512m
+      JVM_XMX: 1024m
+      JVM_XMN: 256m
+    volumes:
+      - nacos_data_prod:/home/nacos/data
+      - nacos_logs_prod:/home/nacos/logs
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  # ============================================
+  # AIOT后端服务（生产环境）
+  # ============================================
+  aiot-backend:
+    build:
+      context: ./aiot-platform
+      dockerfile: Dockerfile
+    container_name: aiot-backend-prod
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - NACOS_SERVER_ADDR=nacos:8848
+      # 生产环境JVM配置：更大内存，更优GC
+      - JVM_XMS=1024m
+      - JVM_XMX=2048m
+      - JVM_XMN=512m
+      # 生产环境日志级别
+      - LOGGING_LEVEL_ROOT=INFO
+      - LOGGING_LEVEL_COM_AIOT=WARN
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    ports:
+      - "8080-8086:8080-8086"
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '3.0'
+          memory: 3G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    restart: always
+
+  # ============================================
+  # AIOT前端服务（生产环境）
+  # ============================================
+  aiot-frontend:
+    build:
+      context: ./aiot-web
+      dockerfile: Dockerfile
+    container_name: aiot-frontend-prod
+    ports:
+      - "80:80"
+    depends_on:
+      - aiot-backend
+    networks:
+      - aiot-network-prod
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    restart: always
+
+# ============================================
+# 生产环境专用网络
+# ============================================
+networks:
+  aiot-network-prod:
+    driver: bridge
+
+# ============================================
+# 生产环境专用数据卷（重要数据持久化）
+# ============================================
+volumes:
+  mysql_data_prod:
+    driver: local
+  influxdb_data_prod:
+    driver: local
+  redis_data_prod:
+    driver: local
+  kafka_data_prod:
+    driver: local
+  nacos_data_prod:
+    driver: local
+  nacos_logs_prod:
+    driver: local

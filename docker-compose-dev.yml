@@ -1,0 +1,207 @@
+# AIOT平台Docker Compose开发环境配置文件
+# 版本: 3.8
+# 描述: 用于本地开发调试环境，启用热重载和详细日志
+
+version: '3.8'
+
+services:
+  # ============================================
+  # MySQL 8.0 数据库服务（开发环境）
+  # ============================================
+  mysql:
+    image: mysql:8.0
+    container_name: aiot-mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - mysql_data_dev:/var/lib/mysql
+      - ./deploy/docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - aiot-network-dev
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # InfluxDB 2.x 时序数据库服务（开发环境）
+  # ============================================
+  influxdb:
+    image: influxdb:2.7
+    container_name: aiot-influxdb-dev
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: aiot
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - influxdb_data_dev:/var/lib/influxdb2
+    ports:
+      - "8086:8086"
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # Redis 7.x 缓存服务（开发环境）
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: aiot-redis-dev
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data_dev:/data
+      - ./deploy/docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    ports:
+      - "6379:6379"
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # Zookeeper 服务（开发环境）
+  # ============================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: aiot-zookeeper-dev
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # Kafka 消息队列服务（开发环境）
+  # ============================================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: aiot-kafka-dev
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # 开发环境配置：允许外部访问
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+    volumes:
+      - kafka_data_dev:/var/lib/kafka/data
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # Nacos 配置中心（开发环境）
+  # ============================================
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: aiot-nacos-dev
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_USER: ${MYSQL_USER}
+      MYSQL_SERVICE_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_SERVICE_DB_NAME: ${MYSQL_DATABASE}
+      # 开启详细日志，方便调试
+      JAVA_OPTS: "-Dspring.output.ansi.enabled=always"
+    volumes:
+      - nacos_data_dev:/home/nacos/data
+      - nacos_logs_dev:/home/nacos/logs
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # AIOT后端服务（开发环境）
+  # ============================================
+  aiot-backend:
+    build:
+      context: ./aiot-platform
+      dockerfile: Dockerfile
+    container_name: aiot-backend-dev
+    environment:
+      # 开发环境配置文件
+      - SPRING_PROFILES_ACTIVE=dev
+      - NACOS_SERVER_ADDR=nacos:8848
+      # 开发环境JVM配置：更大内存，便于调试
+      - JVM_XMS=1024m
+      - JVM_XMX=2048m
+      # 开启Spring Boot详细日志
+      - LOGGING_LEVEL_ROOT=DEBUG
+      - LOGGING_LEVEL_COM_AIOT=DEBUG
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      nacos:
+        condition: service_started
+    ports:
+      - "8080-8086:8080-8086"
+    networks:
+      - aiot-network-dev
+    restart: always
+
+  # ============================================
+  # AIOT前端服务（开发环境）
+  # ============================================
+  aiot-frontend:
+    build:
+      context: ./aiot-web
+      dockerfile: Dockerfile
+    container_name: aiot-frontend-dev
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - aiot-backend
+    networks:
+      - aiot-network-dev
+    restart: always
+
+# ============================================
+# 开发环境专用网络
+# ============================================
+networks:
+  aiot-network-dev:
+    driver: bridge
+
+# ============================================
+# 开发环境专用数据卷
+# ============================================
+volumes:
+  mysql_data_dev:
+  influxdb_data_dev:
+  redis_data_dev:
+  kafka_data_dev:
+  nacos_data_dev:
+  nacos_logs_dev:

@@ -1,0 +1,62 @@
+# AIOT Modbus TCP网关配置文件
+
+spring:
+  application:
+    name: aiot-gateway-modbus
+
+# Modbus TCP主站配置
+aiot:
+  modbus:
+    # Modbus TCP服务器地址
+    host: localhost
+    # Modbus TCP服务器端口
+    port: 502
+    # 连接超时时间（毫秒）
+    connection-timeout: 5000
+    # 读取超时时间（毫秒）
+    read-timeout: 3000
+    # 连接池最大连接数
+    max-connections: 100
+    # 连接池最小空闲连接数
+    min-idle-connections: 10
+    # 轮询间隔（毫秒）
+    poll-interval: 5000
+    # 最大重试次数
+    max-retries: 3
+    # 字节序配置：0=ABCD(Big Endian), 1=DCBA, 2=BADC, 3=CBAD
+    byte-order: 0
+    # 从设备配置列表
+    slave-devices:
+      - slave-id: 1
+        name: PLC-001
+        registers:
+          - address: 0
+            quantity: 10
+            data-type: int16
+            function-code: 3
+            metric-name: temperature
+            enabled: true
+          - address: 10
+            quantity: 5
+            data-type: float32
+            function-code: 3
+            metric-name: pressure
+            enabled: true
+      - slave-id: 2
+        name: Sensor-001
+        registers:
+          - address: 0
+            quantity: 4
+            data-type: int16
+            function-code: 4
+            metric-name: humidity
+            enabled: true
+
+# 服务端口
+server:
+  port: 8082
+
+# 日志配置
+logging:
+  level:
+    com.aiot.gateway.modbus: DEBUG

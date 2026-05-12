@@ -1,0 +1,42 @@
+# AIOT HTTP网关配置文件
+
+spring:
+  application:
+    name: aiot-gateway-http
+
+# HTTP网关配置
+aiot:
+  http:
+    # 请求处理配置
+    request:
+      # 最大请求体大小（字节）
+      maxBodySize: 1048576
+      # 请求超时时间（毫秒）
+      timeout: 30000
+      # 最大并发请求数
+      maxConcurrentRequests: 10000
+    # 认证配置
+    auth:
+      # 是否启用认证
+      enabled: true
+      # 令牌类型：bearer=Bearer令牌，device=设备级别令牌
+      tokenType: bearer
+      # 令牌有效期（秒）
+      tokenExpiration: 86400
+    # 设备配置
+    device:
+      # 设备注册接口地址
+      registryUrl: http://localhost:8080/api/device
+      # 设备心跳间隔（秒）
+      heartbeatInterval: 60
+      # 设备离线超时时间（秒）
+      offlineTimeout: 300
+
+# 服务端口
+server:
+  port: 8081
+
+# 日志配置
+logging:
+  level:
+    com.aiot.gateway.http: DEBUG

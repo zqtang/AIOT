@@ -1,0 +1,294 @@
+# AIOT平台Docker Compose主部署文件
+# 版本: 3.8
+# 描述: AIOT工业物联网平台完整容器化部署配置
+
+version: '3.8'
+
+services:
+  # ============================================
+  # MySQL 8.0 数据库服务
+  # ============================================
+  mysql:
+    image: mysql:8.0
+    container_name: aiot-mysql
+    environment:
+      # MySQL根用户密码
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      # 初始化数据库名称
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      # 应用数据库用户
+      MYSQL_USER: ${MYSQL_USER}
+      # 应用数据库用户密码
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      # 设置默认字符集为utf8mb4，支持完整的中文字符
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      # MySQL数据持久化存储
+      - mysql_data:/var/lib/mysql
+      # 自定义MySQL配置文件
+      - ./deploy/docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      # 数据库初始化脚本
+      - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      # MySQL服务端口映射
+      - "3306:3306"
+    networks:
+      # 连接到AIOT专用网络
+      - aiot-network
+    # 容器健康检查配置
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # InfluxDB 2.x 时序数据库服务
+  # ============================================
+  influxdb:
+    image: influxdb:2.7
+    container_name: aiot-influxdb
+    environment:
+      # 初始化模式设置
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      # 管理员用户名
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      # 管理员密码
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      # 组织名称
+      DOCKER_INFLUXDB_INIT_ORG: aiot
+      # 默认存储桶名称
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      # 管理员认证Token
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      # InfluxDB数据持久化存储
+      - influxdb_data:/var/lib/influxdb2
+    ports:
+      # InfluxDB API端口映射
+      - "8086:8086"
+    networks:
+      - aiot-network
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # Redis 7.x 缓存服务
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: aiot-redis
+    # Redis服务器启动命令，启用AOF持久化并设置密码认证
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      # Redis数据持久化存储
+      - redis_data:/data
+      # 自定义Redis配置文件
+      - ./deploy/docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    ports:
+      # Redis服务端口映射
+      - "6379:6379"
+    networks:
+      - aiot-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # Zookeeper 消息队列依赖服务
+  # ============================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: aiot-zookeeper
+    environment:
+      # Zookeeper客户端连接端口
+      ZOOKEEPER_CLIENT_PORT: 2181
+      # Zookeeper tick时间（毫秒），用于控制心跳和超时
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - aiot-network
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # Kafka 3.6.x 消息队列服务
+  # ============================================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: aiot-kafka
+    depends_on:
+      # Kafka依赖Zookeeper服务启动
+      - zookeeper
+    environment:
+      # Kafka broker ID，每个broker唯一标识
+      KAFKA_BROKER_ID: 1
+      # Zookeeper连接地址
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # Kafka监听地址，对外暴露的连接地址
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      # 消费者组offset副本数，设置最小值以支持单节点
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # 事务日志最小ISR数
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # 事务日志副本因子
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      # 自动创建topics配置
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      # Kafka数据持久化存储
+      - kafka_data:/var/lib/kafka/data
+    ports:
+      # Kafka broker端口映射
+      - "9092:9092"
+    networks:
+      - aiot-network
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # Nacos 2.2.3 配置中心服务
+  # ============================================
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: aiot-nacos
+    environment:
+      # 运行模式：单机模式
+      MODE: standalone
+      # 使用MySQL作为数据源
+      SPRING_DATASOURCE_PLATFORM: mysql
+      # MySQL服务地址
+      MYSQL_SERVICE_HOST: mysql
+      # MySQL服务端口
+      MYSQL_SERVICE_PORT: 3306
+      # MySQL服务用户名
+      MYSQL_SERVICE_USER: ${MYSQL_USER}
+      # MySQL服务密码
+      MYSQL_SERVICE_PASSWORD: ${MYSQL_PASSWORD}
+      # MySQL数据库名称
+      MYSQL_SERVICE_DB_NAME: ${MYSQL_DATABASE}
+    volumes:
+      # Nacos数据持久化存储
+      - nacos_data:/home/nacos/data
+      # Nacos日志持久化存储
+      - nacos_logs:/home/nacos/logs
+    ports:
+      # Nacos主端口（Web控制台）
+      - "8848:8848"
+      # Nacos gRPC端口（用于服务发现）
+      - "9848:9848"
+    networks:
+      - aiot-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    restart: always
+
+  # ============================================
+  # AIOT后端服务（Spring Cloud微服务）
+  # ============================================
+  aiot-backend:
+    build:
+      # 构建上下文路径
+      context: ./aiot-platform
+      # Dockerfile路径
+      dockerfile: Dockerfile
+    container_name: aiot-backend
+    environment:
+      # Spring激活的生产环境配置文件
+      - SPRING_PROFILES_ACTIVE=prod
+      # Nacos配置中心地址
+      - NACOS_SERVER_ADDR=nacos:8848
+      # JVM初始堆内存
+      - JVM_XMS=512m
+      # JVM最大堆内存
+      - JVM_XMX=1024m
+    depends_on:
+      # 后端服务依赖的外部服务
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    ports:
+      # 后端服务端口映射（多个端口用于微服务）
+      - "8080-8088:8080-8088"
+    networks:
+      - aiot-network
+    restart: always
+
+  # ============================================
+  # AIOT前端服务（Vue.js + Nginx）
+  # ============================================
+  aiot-frontend:
+    build:
+      context: ./aiot-web
+      dockerfile: Dockerfile
+    container_name: aiot-frontend
+    ports:
+      # Nginx前端服务端口映射
+      - "80:80"
+    depends_on:
+      # 前端依赖后端API服务
+      - aiot-backend
+    networks:
+      - aiot-network
+    restart: always
+
+# ============================================
+# Docker网络配置
+# ============================================
+networks:
+  # AIOT平台专用桥接网络
+  aiot-network:
+    driver: bridge
+    # 网络驱动配置
+    ipam:
+      driver: default
+      config:
+        # 子网配置，可根据需要调整
+        - subnet: 172.20.0.0/16
+
+# ============================================
+# Docker数据卷配置（持久化存储）
+# ============================================
+volumes:
+  # MySQL数据卷
+  mysql_data:
+    driver: local
+  # InfluxDB数据卷
+  influxdb_data:
+    driver: local
+  # Redis数据卷
+  redis_data:
+    driver: local
+  # Kafka数据卷
+  kafka_data:
+    driver: local
+  # Nacos数据卷
+  nacos_data:
+    driver: local
+  # Nacos日志卷
+  nacos_logs:
+    driver: local
