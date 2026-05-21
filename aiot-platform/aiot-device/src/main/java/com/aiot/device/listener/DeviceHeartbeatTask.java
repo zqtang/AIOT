@@ -1,7 +1,8 @@
 package com.aiot.device.listener;
 
 import com.aiot.device.service.DeviceService;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -13,9 +14,10 @@ import java.util.List;
  * 设备心跳检测任务
  * 定期检测设备在线状态，处理超时未心跳的设备
  */
-@Slf4j
 @Component
 public class DeviceHeartbeatTask {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceHeartbeatTask.class);
 
     @Autowired(required = false)
     private DeviceService deviceService;

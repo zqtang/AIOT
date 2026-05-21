@@ -3,7 +3,8 @@ package com.aiot.device.listener;
 import com.aiot.device.entity.Device;
 import com.aiot.device.mapper.DeviceMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -13,10 +14,11 @@ import java.time.LocalDateTime;
  * 设备状态监听器
  * 处理设备上线、下线事件
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceStatusListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceStatusListener.class);
 
     private final DeviceMapper deviceMapper;
 

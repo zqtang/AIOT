@@ -6,9 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
@@ -184,7 +188,7 @@ public class ModbusGateway {
      * @param slaveId 从设备地址
      * @return Modbus客户端实例
      */
-    private ModbusClient createClient(int slaveId) {
+    private ModbusClient createClient(int slaveId) throws Exception {
         ModbusClient client = new ModbusClient();
         client.setSlaveId(slaveId);
         client.setHost(host);

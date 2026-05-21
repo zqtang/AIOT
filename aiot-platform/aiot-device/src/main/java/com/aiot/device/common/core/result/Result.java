@@ -1,36 +1,17 @@
-package com.aiot.common.core.result;
+package com.aiot.device.common.core.result;
 
 import lombok.Data;
-
+import com.aiot.common.core.result.ResultCode;
 import java.io.Serializable;
 
-/**
- * 统一响应结果类
- * 用于API接口统一响应格式
- */
 @Data
 public class Result<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 响应状态码
-     */
     private Integer code;
-
-    /**
-     * 响应消息
-     */
     private String message;
-
-    /**
-     * 响应数据
-     */
     private T data;
-
-    /**
-     * 响应时间戳
-     */
     private Long timestamp;
 
     public Result() {
@@ -44,51 +25,30 @@ public class Result<T> implements Serializable {
         this.timestamp = System.currentTimeMillis();
     }
 
-    /**
-     * 返回成功结果
-     */
     public static <T> Result<T> success() {
         return new Result<>(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMessage(), null);
     }
 
-    /**
-     * 返回成功结果（带数据）
-     */
     public static <T> Result<T> success(T data) {
         return new Result<>(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMessage(), data);
     }
 
-    /**
-     * 返回成功结果（带消息）
-     */
     public static <T> Result<T> success(String message, T data) {
         return new Result<>(ResultCode.SUCCESS.getCode(), message, data);
     }
 
-    /**
-     * 返回失败结果
-     */
     public static <T> Result<T> error() {
-        return new Result<>(ResultCode.ERROR.getCode(), ResultCode.ERROR.getMessage(), null);
+        return new Result<>(ResultCode.INTERNAL_SERVER_ERROR.getCode(), ResultCode.INTERNAL_SERVER_ERROR.getMessage(), null);
     }
 
-    /**
-     * 返回失败结果（带消息）
-     */
     public static <T> Result<T> error(String message) {
-        return new Result<>(ResultCode.ERROR.getCode(), message, null);
+        return new Result<>(ResultCode.INTERNAL_SERVER_ERROR.getCode(), message, null);
     }
 
-    /**
-     * 返回失败结果（带状态码和消息）
-     */
     public static <T> Result<T> error(Integer code, String message) {
         return new Result<>(code, message, null);
     }
 
-    /**
-     * 返回失败结果（使用ResultCode枚举）
-     */
     public static <T> Result<T> error(ResultCode resultCode) {
         return new Result<>(resultCode.getCode(), resultCode.getMessage(), null);
     }

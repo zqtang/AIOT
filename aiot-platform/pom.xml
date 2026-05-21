@@ -61,16 +61,16 @@
         <mybatis-plus.version>3.5.6</mybatis-plus.version>
 
         <!-- Redis客户端版本 -->
-        <redis.version>2.14.1</redis.version>
+        <!-- <redis.version>2.14.1</redis.version> -->
 
         <!-- Kafka客户端版本 -->
-        <kafka.version>3.6.1</kafka.version>
+        <!--<kafka.version>3.6.1</kafka.version> -->
 
         <!-- JWT版本 -->
         <jjwt.version>0.12.5</jjwt.version>
 
         <!-- Swagger版本 -->
-        <swagger.version>2.2.22</swagger.version>
+        <springdoc.version>2.0.2</springdoc.version>
 
         <!-- 数据库驱动版本 -->
         <mysql.version>8.0.33</mysql.version>
@@ -121,18 +121,18 @@
             </dependency>
 
             <!-- Redis分布式缓存 -->
-            <dependency>
+            <!--<dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-data-redis</artifactId>
                 <version>${redis.version}</version>
-            </dependency>
+            </dependency> -->
 
             <!-- Kafka消息队列 -->
-            <dependency>
+            <!--<dependency>
                 <groupId>org.springframework.kafka</groupId>
                 <artifactId>spring-kafka</artifactId>
                 <version>${kafka.version}</version>
-            </dependency>
+            </dependency> -->
 
             <!-- JWT令牌处理 -->
             <dependency>
@@ -151,11 +151,25 @@
                 <version>${jjwt.version}</version>
             </dependency>
 
-            <!-- Swagger API文档 -->
+            <!-- Swagger API文档 WebFlux版本-->
             <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-boot-starter</artifactId>
-                <version>${swagger.version}</version>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Swagger API文档 MVC版本-->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Swagger API文档 WebFlux UI版本（兼容旧版）-->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-webflux-ui</artifactId>
+                <version>${springdoc.version}</version>
             </dependency>
 
             <!-- Lombok工具 -->
@@ -249,6 +263,17 @@
         <repository>
             <id>spring-milestones</id>
             <url>https://repo.spring.io/milestone</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <!-- Maven Central仓库 -->
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
             <releases>
                 <enabled>true</enabled>
             </releases>

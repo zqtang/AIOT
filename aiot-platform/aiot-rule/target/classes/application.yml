@@ -1,0 +1,79 @@
+# AIOT规则服务配置文件
+
+server:
+  port: 8083
+
+spring:
+  application:
+    name: aiot-rule
+
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/aiot_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root123456
+
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redis123456
+      database: 4
+
+  # Kafka配置 - 规则引擎核心
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: aiot-rule-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual
+    topic:
+      rule-engine: aiot-rule-engine
+
+  # Cloud配置
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+      config:
+        server-addr: localhost:8848
+        namespace: public
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.aiot.rule.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+# Swagger配置
+springfox:
+  documentation:
+    enabled: true
+
+# JWT配置
+jwt:
+  secret: aiot-platform-secret-key-for-jwt-token-signing-2024
+  expiration: 86400000
+
+# Actuator监控
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# 日志配置
+logging:
+  level:
+    com.aiot.rule: DEBUG

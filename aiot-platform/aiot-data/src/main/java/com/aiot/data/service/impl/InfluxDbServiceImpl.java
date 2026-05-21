@@ -7,15 +7,18 @@ import com.aiot.data.service.InfluxDbService;
 import com.influxdb.client.InfluxDBClient;
 import com.influxdb.client.WriteApiBlocking;
 import com.influxdb.client.domain.WritePrecision;
-import com.influxdb.client.query.FluxRecord;
-import com.influxdb.client.query.FluxTable;
+import com.influxdb.client.write.Point;
+import com.influxdb.query.FluxRecord;
+import com.influxdb.query.FluxTable;
 import com.influxdb.exceptions.InfluxException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -29,9 +32,9 @@ import java.util.Map;
  * 支持单点写入、批量写入、时序查询和聚合计算
  */
 @Service
-@RequiredArgsConstructor
-@Slf4j
 public class InfluxDbServiceImpl implements InfluxDbService {
+
+    private static final Logger log = LoggerFactory.getLogger(InfluxDbServiceImpl.class);
 
     /**
      * InfluxDB客户端
@@ -44,6 +47,25 @@ public class InfluxDbServiceImpl implements InfluxDbService {
      * 用于执行数据写入操作
      */
     private final WriteApiBlocking writeApiBlocking;
+
+    /**
+     * InfluxDB存储桶名称
+     */
+    private final String bucket;
+
+    /**
+     * InfluxDB组织名称
+     */
+    private final String org;
+
+    public InfluxDbServiceImpl(InfluxDBClient influxDBClient, WriteApiBlocking writeApiBlocking,
+                               @Value("${influxdb.bucket}") String bucket,
+                               @Value("${influxdb.org}") String org) {
+        this.influxDBClient = influxDBClient;
+        this.writeApiBlocking = writeApiBlocking;
+        this.bucket = bucket;
+        this.org = org;
+    }
 
     /**
      * 日期时间格式化器
@@ -95,7 +117,7 @@ public class InfluxDbServiceImpl implements InfluxDbService {
     @Override
     public void writePoint(TelemetryPoint point) {
         try {
-            com.influxdb.client.Point influxPoint = buildInfluxPoint(point);
+            Point influxPoint = buildInfluxPoint(point);
             writeApiBlocking.writePoint(influxPoint);
             log.debug("单点数据写入成功 - 设备: {}, 指标: {}",
                     point.getDeviceId(), point.getMeasurement());
@@ -115,7 +137,7 @@ public class InfluxDbServiceImpl implements InfluxDbService {
     @Override
     public void writeData(TelemetryData data) {
         try {
-            List<com.influxdb.client.Point> points = new ArrayList<>();
+            List<Point> points = new ArrayList<>();
             Instant timestamp = data.getTimestamp() != null ? data.getTimestamp() : Instant.now();
 
             for (TelemetryPoint point : data.getPoints()) {
@@ -123,7 +145,7 @@ public class InfluxDbServiceImpl implements InfluxDbService {
                     point.setTimestamp(timestamp);
                 }
 
-                com.influxdb.client.Point influxPoint = buildInfluxPoint(point);
+                Point influxPoint = buildInfluxPoint(point);
                 points.add(influxPoint);
             }
 
@@ -151,9 +173,9 @@ public class InfluxDbServiceImpl implements InfluxDbService {
                 return;
             }
 
-            List<com.influxdb.client.Point> influxPoints = new ArrayList<>();
+            List<Point> influxPoints = new ArrayList<>();
             for (TelemetryPoint point : points) {
-                com.influxdb.client.Point influxPoint = buildInfluxPoint(point);
+                Point influxPoint = buildInfluxPoint(point);
                 influxPoints.add(influxPoint);
             }
 
@@ -386,7 +408,9 @@ public class InfluxDbServiceImpl implements InfluxDbService {
                 predicate = String.format("%s='%s'", DEVICE_ID_TAG, deviceId);
             }
 
-            influxDBClient.getDeleteApi().delete(startTime, endTime, predicate, getBucket(), getOrg());
+            OffsetDateTime start = OffsetDateTime.ofInstant(startTime, ZoneOffset.UTC);
+            OffsetDateTime end = OffsetDateTime.ofInstant(endTime, ZoneOffset.UTC);
+            influxDBClient.getDeleteApi().delete(start, end, predicate, bucket, org);
             log.info("数据删除成功 - 设备: {}, 指标: {}, 时间范围: {} 至 {}",
                     deviceId, measurement, startTime, endTime);
         } catch (Exception e) {
@@ -404,7 +428,7 @@ public class InfluxDbServiceImpl implements InfluxDbService {
     @Override
     public boolean healthCheck() {
         try {
-            influxDBClient.getHealth();
+            influxDBClient.ping();
             return true;
         } catch (Exception e) {
             log.error("InfluxDB健康检查失败: {}", e.getMessage());
@@ -419,15 +443,15 @@ public class InfluxDbServiceImpl implements InfluxDbService {
      * @param point 遥测数据点
      * @return InfluxDB Point对象
      */
-    private com.influxdb.client.Point buildInfluxPoint(TelemetryPoint point) {
-        com.influxdb.client.Point influxPoint = com.influxdb.client.Point
+    private Point buildInfluxPoint(TelemetryPoint point) {
+        Point influxPoint = Point
                 .measurement(point.getMeasurement())
                 .addTag(DEVICE_ID_TAG, point.getDeviceId());
 
         if (point.getTimestamp() != null) {
-            influxPoint.time(point.getTimestamp().toEpochMilli(), WritePrecision.ms);
+            influxPoint.time(point.getTimestamp().toEpochMilli(), WritePrecision.MS);
         } else {
-            influxPoint.time(System.currentTimeMillis(), WritePrecision.ms);
+            influxPoint.time(System.currentTimeMillis(), WritePrecision.MS);
         }
 
         if (point.getTags() != null) {
@@ -497,12 +521,11 @@ public class InfluxDbServiceImpl implements InfluxDbService {
 
         for (FluxTable table : tables) {
             for (FluxRecord record : table.getRecords()) {
-                TelemetryPoint point = TelemetryPoint.builder()
-                        .deviceId(String.valueOf(record.getRecord().getValueByKey(DEVICE_ID_TAG)))
-                        .measurement(record.getMeasurement())
-                        .timestamp(record.getTime())
-                        .value(record.getValue())
-                        .build();
+                TelemetryPoint point = new TelemetryPoint();
+                point.setDeviceId(String.valueOf(record.getValueByKey(DEVICE_ID_TAG)));
+                point.setMeasurement(record.getMeasurement());
+                point.setTimestamp(record.getTime());
+                point.setValue(record.getValue());
                 points.add(point);
             }
         }
@@ -524,16 +547,17 @@ public class InfluxDbServiceImpl implements InfluxDbService {
     private AggregationData parseAggregationResult(List<FluxTable> tables, String deviceId,
                                                     String measurement, String aggregationType,
                                                     Instant startTime, Instant endTime) {
-        AggregationData.AggregationDataBuilder builder = AggregationData.builder()
-                .deviceId(deviceId)
-                .measurement(measurement)
-                .aggregationType(aggregationType)
-                .startTime(startTime)
-                .endTime(endTime)
-                .pointCount(0L);
+        AggregationData aggregationData = new AggregationData();
+        aggregationData.setDeviceId(deviceId);
+        aggregationData.setMeasurement(measurement);
+        aggregationData.setAggregationType(aggregationType);
+        aggregationData.setStartTime(startTime);
+        aggregationData.setEndTime(endTime);
+        aggregationData.setPointCount(0L);
 
         if (tables == null || tables.isEmpty()) {
-            return builder.value(0.0).build();
+            aggregationData.setValue(0.0);
+            return aggregationData;
         }
 
         double resultValue = 0.0;
@@ -548,7 +572,9 @@ public class InfluxDbServiceImpl implements InfluxDbService {
             }
         }
 
-        return builder.value(resultValue).pointCount(count).build();
+        aggregationData.setValue(resultValue);
+        aggregationData.setPointCount(count);
+        return aggregationData;
     }
 
     /**
@@ -618,7 +644,7 @@ public class InfluxDbServiceImpl implements InfluxDbService {
      * @return 存储桶名称
      */
     private String getBucket() {
-        return influxDBClient.getBucket();
+        return bucket;
     }
 
     /**
@@ -627,6 +653,6 @@ public class InfluxDbServiceImpl implements InfluxDbService {
      * @return 组织名称
      */
     private String getOrg() {
-        return influxDBClient.getOrg();
+        return org;
     }
 }

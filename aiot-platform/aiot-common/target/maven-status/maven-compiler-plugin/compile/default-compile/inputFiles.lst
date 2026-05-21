@@ -1,0 +1,14 @@
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\AiotCommonApplication.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\base\BaseEntity.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\exception\BusinessException.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\exception\GlobalExceptionHandler.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\page\PageRequest.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\page\PageResult.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\result\Result.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\core\result\ResultCode.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\kafka\config\KafkaConfig.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\kafka\service\KafkaProducerService.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\mybatis\config\MybatisPlusConfig.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\redis\config\RedisConfig.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\redis\service\RedisService.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-common\src\main\java\com\aiot\common\security\service\JwtTokenService.java

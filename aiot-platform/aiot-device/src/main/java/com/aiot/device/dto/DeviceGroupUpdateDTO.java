@@ -1,7 +1,6 @@
 package com.aiot.device.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
 
 import jakarta.validation.constraints.Size;
 
@@ -9,7 +8,6 @@ import jakarta.validation.constraints.Size;
  * 设备分组更新请求DTO
  * 用于更新设备分组信息时的请求参数封装
  */
-@Data
 @Schema(description = "更新设备分组请求")
 public class DeviceGroupUpdateDTO {
 
@@ -57,4 +55,60 @@ public class DeviceGroupUpdateDTO {
      */
     @Schema(description = "分组状态：0-禁用，1-启用")
     private Integer status;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getGroupName() {
+        return groupName;
+    }
+
+    public void setGroupName(String groupName) {
+        this.groupName = groupName;
+    }
+
+    public String getGroupCode() {
+        return groupCode;
+    }
+
+    public void setGroupCode(String groupCode) {
+        this.groupCode = groupCode;
+    }
+
+    public Long getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(Long parentId) {
+        this.parentId = parentId;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
 }

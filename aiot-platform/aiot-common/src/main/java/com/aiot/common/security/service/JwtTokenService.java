@@ -127,7 +127,7 @@ public class JwtTokenService {
      * @return 声明信息
      */
     public Claims parseToken(String token) {
-        return Jwts.parserBuilder()
+        return Jwts.parser()
                 .setSigningKey(signingKey)
                 .build()
                 .parseClaimsJws(token)

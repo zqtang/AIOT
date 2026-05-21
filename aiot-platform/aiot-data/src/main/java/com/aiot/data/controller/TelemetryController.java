@@ -5,9 +5,9 @@ import com.aiot.data.model.AggregationData;
 import com.aiot.data.model.TelemetryData;
 import com.aiot.data.model.TelemetryPoint;
 import com.aiot.data.service.TelemetryService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -23,7 +23,7 @@ import java.util.List;
  * 提供设备遥测数据的RESTful API接口
  * 支持数据上报、查询、聚合计算等操作
  */
-@Api(tags = "遥测数据管理")
+@Tag(name = "遥测数据管理")
 @RestController
 @RequestMapping("/api/telemetry")
 @RequiredArgsConstructor
@@ -42,10 +42,10 @@ public class TelemetryController {
      * @param point   遥测数据点
      * @return 操作结果
      */
-    @ApiOperation("上报单个遥测数据点")
+    @Operation(summary = "上报单个遥测数据点")
     @PostMapping("/device/{deviceId}/point")
     public Result<Void> reportPoint(
-            @ApiParam("设备ID") @PathVariable String deviceId,
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
             @RequestBody TelemetryPoint point) {
         telemetryService.reportPoint(deviceId, point);
         return Result.success("数据点上报成功");
@@ -58,10 +58,10 @@ public class TelemetryController {
      * @param points  遥测数据点列表
      * @return 操作结果
      */
-    @ApiOperation("批量上报遥测数据点")
+    @Operation(summary = "批量上报遥测数据点")
     @PostMapping("/device/{deviceId}/points")
     public Result<Void> reportPoints(
-            @ApiParam("设备ID") @PathVariable String deviceId,
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
             @RequestBody List<TelemetryPoint> points) {
         telemetryService.reportPoints(deviceId, points);
         return Result.success("批量数据上报成功");
@@ -73,7 +73,7 @@ public class TelemetryController {
      * @param data 遥测数据包
      * @return 操作结果
      */
-    @ApiOperation("上报遥测数据包")
+    @Operation(summary = "上报遥测数据包")
     @PostMapping("/data")
     public Result<Void> reportData(@RequestBody TelemetryData data) {
         telemetryService.reportData(data);
@@ -90,14 +90,14 @@ public class TelemetryController {
      * @param limit       返回记录数限制
      * @return 遥测数据点列表
      */
-    @ApiOperation("查询设备时序数据")
+    @Operation(summary = "查询设备时序数据")
     @GetMapping("/device/{deviceId}/timeseries")
     public Result<List<TelemetryPoint>> queryTimeSeriesData(
-            @ApiParam("设备ID") @PathVariable String deviceId,
-            @ApiParam("指标名称") @RequestParam(required = false) String measurement,
-            @ApiParam("开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @ApiParam("结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
-            @ApiParam("返回记录数") @RequestParam(required = false, defaultValue = "1000") Integer limit) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
+            @Parameter(description = "指标名称") @RequestParam(required = false) String measurement,
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+            @Parameter(description = "返回记录数") @RequestParam(required = false, defaultValue = "1000") Integer limit) {
 
         Instant start = startTime != null ? startTime.toInstant(ZoneOffset.of("+8")) : Instant.EPOCH;
         Instant end = endTime != null ? endTime.toInstant(ZoneOffset.of("+8")) : Instant.now();
@@ -114,10 +114,10 @@ public class TelemetryController {
      * @param deviceId 设备ID
      * @return 最新遥测数据点列表
      */
-    @ApiOperation("查询设备最新数据")
+    @Operation(summary = "查询设备最新数据")
     @GetMapping("/device/{deviceId}/latest")
     public Result<List<TelemetryPoint>> queryLatestData(
-            @ApiParam("设备ID") @PathVariable String deviceId) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId) {
         List<TelemetryPoint> points = telemetryService.queryLatestData(deviceId);
         return Result.success(points);
     }
@@ -129,11 +129,11 @@ public class TelemetryController {
      * @param measurement 指标名称
      * @return 最新遥测数据点
      */
-    @ApiOperation("查询指定指标的最新数据")
+    @Operation(summary = "查询指定指标的最新数据")
     @GetMapping("/device/{deviceId}/measurement/{measurement}/latest")
     public Result<TelemetryPoint> queryLatestDataByMeasurement(
-            @ApiParam("设备ID") @PathVariable String deviceId,
-            @ApiParam("指标名称") @PathVariable String measurement) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
+            @Parameter(description = "指标名称") @PathVariable String measurement) {
         TelemetryPoint point = telemetryService.queryLatestData(deviceId, measurement);
         return Result.success(point);
     }
@@ -149,15 +149,15 @@ public class TelemetryController {
      * @param windowInterval   窗口间隔（如：1m、1h、1d）
      * @return 聚合数据结果
      */
-    @ApiOperation("查询设备聚合数据")
+    @Operation(summary = "查询设备聚合数据")
     @GetMapping("/device/{deviceId}/measurement/{measurement}/aggregation")
     public Result<AggregationData> queryAggregationData(
-            @ApiParam("设备ID") @PathVariable String deviceId,
-            @ApiParam("指标名称") @PathVariable String measurement,
-            @ApiParam("聚合类型") @RequestParam String aggregationType,
-            @ApiParam("开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @ApiParam("结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
-            @ApiParam("窗口间隔") @RequestParam(required = false) String windowInterval) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
+            @Parameter(description = "指标名称") @PathVariable String measurement,
+            @Parameter(description = "聚合类型") @RequestParam String aggregationType,
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+            @Parameter(description = "窗口间隔") @RequestParam(required = false) String windowInterval) {
 
         Instant start = startTime != null ? startTime.toInstant(ZoneOffset.of("+8")) : Instant.EPOCH;
         Instant end = endTime != null ? endTime.toInstant(ZoneOffset.of("+8")) : Instant.now();
@@ -174,10 +174,10 @@ public class TelemetryController {
      * @param deviceIds 设备ID列表
      * @return 各设备最新遥测数据点列表
      */
-    @ApiOperation("批量查询多设备最新数据")
+    @Operation(summary = "批量查询多设备最新数据")
     @PostMapping("/devices/latest")
     public Result<List<TelemetryPoint>> queryLatestDataBatch(
-            @ApiParam("设备ID列表") @RequestBody List<String> deviceIds) {
+            @Parameter(description = "设备ID列表") @RequestBody List<String> deviceIds) {
         List<TelemetryPoint> points = telemetryService.queryLatestDataBatch(deviceIds);
         return Result.success(points);
     }
@@ -191,13 +191,13 @@ public class TelemetryController {
      * @param endTime     统计结束时间
      * @return 数据点数量
      */
-    @ApiOperation("获取设备数据统计信息")
+    @Operation(summary = "获取设备数据统计信息")
     @GetMapping("/device/{deviceId}/count")
     public Result<Long> getDataPointCount(
-            @ApiParam("设备ID") @PathVariable String deviceId,
-            @ApiParam("指标名称") @RequestParam(required = false) String measurement,
-            @ApiParam("开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @ApiParam("结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
+            @Parameter(description = "指标名称") @RequestParam(required = false) String measurement,
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime) {
 
         Instant start = startTime != null ? startTime.toInstant(ZoneOffset.of("+8")) : Instant.EPOCH;
         Instant end = endTime != null ? endTime.toInstant(ZoneOffset.of("+8")) : Instant.now();
@@ -215,13 +215,13 @@ public class TelemetryController {
      * @param endTime     删除结束时间
      * @return 操作结果
      */
-    @ApiOperation("删除设备历史数据")
+    @Operation(summary = "删除设备历史数据")
     @DeleteMapping("/device/{deviceId}/data")
     public Result<Void> deleteDeviceData(
-            @ApiParam("设备ID") @PathVariable String deviceId,
-            @ApiParam("指标名称") @RequestParam(required = false) String measurement,
-            @ApiParam("开始时间") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @ApiParam("结束时间") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime) {
+            @Parameter(description = "设备ID") @PathVariable String deviceId,
+            @Parameter(description = "指标名称") @RequestParam(required = false) String measurement,
+            @Parameter(description = "开始时间") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime) {
 
         Instant start = startTime.toInstant(ZoneOffset.of("+8"));
         Instant end = endTime.toInstant(ZoneOffset.of("+8"));
@@ -235,7 +235,7 @@ public class TelemetryController {
      *
      * @return 服务状态
      */
-    @ApiOperation("健康检查")
+    @Operation(summary = "健康检查")
     @GetMapping("/health")
     public Result<Boolean> healthCheck() {
         boolean healthy = telemetryService.healthCheck();

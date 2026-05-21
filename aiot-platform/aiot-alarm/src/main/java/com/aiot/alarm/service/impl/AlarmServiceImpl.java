@@ -131,14 +131,18 @@ public class AlarmServiceImpl implements AlarmService {
                 .map(this::convertToDetailDTO)
                 .collect(Collectors.toList());
         
-        return PageResult.of(list, resultPage.getTotal(), pageNum, pageSize);
+        return PageResult.of(list, resultPage.getTotal(), pageNum.longValue(), pageSize.longValue());
     }
     
     @Override
     @Transactional
     public void triggerAlarm(String deviceId, String deviceName, String metricName, Double metricValue) {
         // 查询匹配的告警规则
-        List<AlarmRule> rules = alarmRuleMapper.selectMatchingRules(metricName);
+        // 查询所有启用的告警规则，然后在内存中筛选匹配的指标
+        List<AlarmRule> allRules = alarmRuleMapper.selectList(null);
+        List<AlarmRule> rules = allRules.stream()
+                .filter(rule -> rule.getMetricName().equals(metricName))
+                .collect(Collectors.toList());
         
         for (AlarmRule rule : rules) {
             if (!rule.getEnabled().equals(1)) {
@@ -183,7 +187,7 @@ public class AlarmServiceImpl implements AlarmService {
                 .map(this::convertRecordToDetailDTO)
                 .collect(Collectors.toList());
         
-        return PageResult.of(list, resultPage.getTotal(), pageNum, pageSize);
+        return PageResult.of(list, resultPage.getTotal(), pageNum.longValue(), pageSize.longValue());
     }
     
     @Override
@@ -293,7 +297,8 @@ public class AlarmServiceImpl implements AlarmService {
         dto.setMetricValue(record.getMetricValue());
         dto.setThresholdValue(record.getThresholdValue());
         dto.setSeverity(record.getSeverity());
-        dto.setSeverityText(SEVERITY_MAP.getOrDefault(record.getSeverity(), record.getSeverity()));
+        dto.setSeverity(SEVERITY_MAP.getOrDefault(record.getSeverity(), record.getSeverity()));
+
         dto.setMessage(record.getMessage());
         dto.setStatus(record.getStatus());
         dto.setCreateTime(record.getCreateTime());

@@ -2,12 +2,11 @@ package com.aiot.data.config;
 
 import com.influxdb.client.InfluxDBClient;
 import com.influxdb.client.InfluxDBClientFactory;
-import com.influxdb.client.WriteApi;
 import com.influxdb.client.WriteApiBlocking;
 import com.influxdb.client.domain.WritePrecision;
-import com.influxdb.client.service.BucketsService;
 import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,9 +20,9 @@ import java.time.Duration;
  */
 @Configuration
 @ConfigurationProperties(prefix = "influxdb")
-@Data
-@Slf4j
 public class InfluxDbConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(InfluxDbConfig.class);
 
     /**
      * InfluxDB服务器地址
@@ -67,6 +66,62 @@ public class InfluxDbConfig {
      */
     private Integer flushInterval;
 
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public String getOrg() {
+        return org;
+    }
+
+    public void setOrg(String org) {
+        this.org = org;
+    }
+
+    public String getBucket() {
+        return bucket;
+    }
+
+    public void setBucket(String bucket) {
+        this.bucket = bucket;
+    }
+
+    public Integer getTimeout() {
+        return timeout;
+    }
+
+    public void setTimeout(Integer timeout) {
+        this.timeout = timeout;
+    }
+
+    public Integer getBatchSize() {
+        return batchSize;
+    }
+
+    public void setBatchSize(Integer batchSize) {
+        this.batchSize = batchSize;
+    }
+
+    public Integer getFlushInterval() {
+        return flushInterval;
+    }
+
+    public void setFlushInterval(Integer flushInterval) {
+        this.flushInterval = flushInterval;
+    }
+
     /**
      * 创建InfluxDB客户端实例
      * 使用配置参数建立与InfluxDB服务器的连接
@@ -96,42 +151,7 @@ public class InfluxDbConfig {
         return client.getWriteApiBlocking();
     }
 
-    /**
-     * 创建非阻塞式写入API实例
-     * 适用于高频数据写入场景，支持批量写入优化
-     *
-     * @param client InfluxDB客户端
-     * @return WriteApi非阻塞式写入API
-     */
-    @Bean
-    public WriteApi writeApi(InfluxDBClient client) {
-        WriteApi writeApi = client.getWriteApi();
-
-        if (batchSize != null) {
-            writeApi.setBatchSize(batchSize);
-        }
-
-        if (flushInterval != null) {
-            writeApi.setFlushInterval(flushInterval);
-        }
-
-        log.info("InfluxDB写入API初始化完成 - 批量大小: {}, 刷新间隔: {}ms",
-                batchSize, flushInterval);
-
-        return writeApi;
-    }
-
-    /**
-     * 创建存储桶服务实例
-     * 用于存储桶管理和查询操作
-     *
-     * @param client InfluxDB客户端
-     * @return BucketsService存储桶服务
-     */
-    @Bean
-    public BucketsService bucketsService(InfluxDBClient client) {
-        return client.getBucketsService();
-    }
+    
 
     /**
      * 获取默认写入精度

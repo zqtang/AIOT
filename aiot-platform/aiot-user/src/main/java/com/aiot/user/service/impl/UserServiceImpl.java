@@ -96,7 +96,7 @@ public class UserServiceImpl implements UserService {
         sysUserMapper.updateById(user);
         
         // 生成JWT Token
-        String token = jwtTokenService.generateToken(user.getId(), user.getUsername(), user.getRoleId());
+        String token = jwtTokenService.generateToken(user.getId(), user.getTenantId(), user.getUsername());
         
         // 构建返回结果
         UserDetailDTO result = convertToDetailDTO(user);
@@ -201,7 +201,7 @@ public class UserServiceImpl implements UserService {
                 .map(this::convertToDetailDTO)
                 .collect(Collectors.toList());
         
-        return PageResult.of(list, resultPage.getTotal(), pageNum, pageSize);
+        return PageResult.of(list, resultPage.getTotal(), Long.valueOf(pageNum), Long.valueOf(pageSize));
     }
     
     @Override

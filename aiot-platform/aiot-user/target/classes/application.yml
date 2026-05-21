@@ -1,0 +1,69 @@
+# AIOT用户服务配置文件
+
+server:
+  port: 8085
+
+spring:
+  application:
+    name: aiot-user
+
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/aiot_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root123456
+    hikari:
+      pool-name: aiot-user-pool
+      minimum-idle: 5
+      maximum-pool-size: 20
+
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redis123456
+      database: 6
+
+  # Cloud配置
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+      config:
+        server-addr: localhost:8848
+        namespace: public
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.aiot.user.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+# Swagger配置
+springfox:
+  documentation:
+    enabled: true
+
+# JWT配置
+jwt:
+  secret: aiot-platform-secret-key-for-jwt-token-signing-2024
+  expiration: 86400000
+  refresh-expiration: 604800000
+  token-prefix: Bearer
+  header-name: Authorization
+
+# Actuator监控
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# 日志配置
+logging:
+  level:
+    com.aiot.user: DEBUG

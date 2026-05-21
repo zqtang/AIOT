@@ -5,6 +5,8 @@ import com.aiot.common.core.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
@@ -20,6 +22,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1")
+@Slf4j
 @Tag(name = "HTTP设备接入", description = "提供HTTP协议设备数据上报和命令下发接口")
 public class DeviceHttpEndpoint {
 

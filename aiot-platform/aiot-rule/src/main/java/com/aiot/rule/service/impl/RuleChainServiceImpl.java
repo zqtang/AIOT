@@ -119,7 +119,7 @@ public class RuleChainServiceImpl implements RuleChainService {
                 .map(this::convertToDetailDTO)
                 .collect(Collectors.toList());
         
-        return PageResult.of(list, resultPage.getTotal(), pageNum, pageSize);
+        return PageResult.of(list, resultPage.getTotal(), pageNum.longValue(), pageSize.longValue());
     }
     
     @Override

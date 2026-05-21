@@ -1,0 +1,16 @@
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\AiotDataApplication.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\config\InfluxDbConfig.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\controller\DeviceAttributeController.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\controller\DeviceEventController.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\controller\TelemetryController.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\model\AggregationData.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\model\TelemetryData.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\model\TelemetryPoint.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\DeviceAttributeService.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\DeviceEventService.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\impl\DeviceAttributeServiceImpl.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\impl\DeviceEventServiceImpl.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\impl\InfluxDbServiceImpl.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\impl\TelemetryServiceImpl.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\InfluxDbService.java
+D:\trae_workspace\local_project\AIOT\aiot-platform\aiot-data\src\main\java\com\aiot\data\service\TelemetryService.java

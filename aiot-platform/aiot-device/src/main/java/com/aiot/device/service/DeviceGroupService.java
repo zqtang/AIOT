@@ -1,7 +1,7 @@
 package com.aiot.device.service;
 
 import com.aiot.device.dto.*;
-import com.aiot.device.common.core.page.PageResult;
+import com.aiot.common.core.page.PageResult;
 import java.util.List;
 
 /**

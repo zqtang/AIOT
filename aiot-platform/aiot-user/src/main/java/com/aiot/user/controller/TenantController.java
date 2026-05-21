@@ -4,8 +4,8 @@ import com.aiot.common.core.result.Result;
 import com.aiot.user.dto.TenantCreateDTO;
 import com.aiot.user.dto.TenantDetailDTO;
 import com.aiot.user.service.TenantService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,7 @@ import java.util.List;
  * 租户管理API控制器
  * 提供租户的CRUD操作接口
  */
-@Api(tags = "租户管理")
+@Tag(name = "租户管理")
 @RestController
 @RequestMapping("/api/tenant")
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class TenantController {
     /**
      * 创建租户
      */
-    @ApiOperation("创建租户")
+    @Operation(summary = "创建租户")
     @PostMapping
     public Result<Long> createTenant(@Valid @RequestBody TenantCreateDTO dto) {
         Long tenantId = tenantService.createTenant(dto);
@@ -37,7 +37,7 @@ public class TenantController {
     /**
      * 更新租户信息
      */
-    @ApiOperation("更新租户信息")
+    @Operation(summary = "更新租户信息")
     @PutMapping("/{id}")
     public Result<Void> updateTenant(@PathVariable Long id, @Valid @RequestBody TenantCreateDTO dto) {
         tenantService.updateTenant(id, dto);
@@ -47,7 +47,7 @@ public class TenantController {
     /**
      * 删除租户
      */
-    @ApiOperation("删除租户")
+    @Operation(summary = "删除租户")
     @DeleteMapping("/{id}")
     public Result<Void> deleteTenant(@PathVariable Long id) {
         tenantService.deleteTenant(id);
@@ -57,7 +57,7 @@ public class TenantController {
     /**
      * 获取租户详情
      */
-    @ApiOperation("获取租户详情")
+    @Operation(summary = "获取租户详情")
     @GetMapping("/{id}")
     public Result<TenantDetailDTO> getTenant(@PathVariable Long id) {
         TenantDetailDTO tenant = tenantService.getTenantById(id);
@@ -67,7 +67,7 @@ public class TenantController {
     /**
      * 获取租户列表
      */
-    @ApiOperation("获取租户列表")
+    @Operation(summary = "获取租户列表")
     @GetMapping("/list")
     public Result<List<TenantDetailDTO>> listTenants() {
         List<TenantDetailDTO> tenants = tenantService.listTenants();
@@ -77,7 +77,7 @@ public class TenantController {
     /**
      * 更新租户状态
      */
-    @ApiOperation("更新租户状态")
+    @Operation(summary = "更新租户状态")
     @PatchMapping("/{id}/status")
     public Result<Void> updateTenantStatus(@PathVariable Long id, @RequestParam Integer status) {
         tenantService.updateTenantStatus(id, status);
@@ -87,7 +87,7 @@ public class TenantController {
     /**
      * 检查租户编码是否存在
      */
-    @ApiOperation("检查租户编码是否存在")
+    @Operation(summary = "检查租户编码是否存在")
     @GetMapping("/check/{tenantCode}")
     public Result<Boolean> checkTenantCode(@PathVariable String tenantCode) {
         boolean exists = tenantService.existsByTenantCode(tenantCode);

@@ -1,0 +1,126 @@
+# AIOT API网关配置文件
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: aiot-gateway
+
+  # Redis配置（用于限流）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redis123456
+      database: 1
+      timeout: 5000ms
+
+  # Cloud配置
+  cloud:
+    # Nacos服务发现配置
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+        group: AIOT-GROUP
+    # Sentinel限流配置
+    sentinel:
+      enabled: true
+      eager-client:
+        enabled: true
+    # Gateway网关配置
+    gateway:
+      # 路由配置
+      routes:
+        # 设备服务路由
+        - id: aiot-device
+          uri: lb://aiot-device
+          predicates:
+            - Path=/api/device/**
+          filters:
+            - StripPrefix=1
+        # 数据服务路由
+        - id: aiot-data
+          uri: lb://aiot-data
+          predicates:
+            - Path=/api/data/**
+          filters:
+            - StripPrefix=1
+        # 规则服务路由
+        - id: aiot-rule
+          uri: lb://aiot-rule
+          predicates:
+            - Path=/api/rule/**
+          filters:
+            - StripPrefix=1
+        # 告警服务路由
+        - id: aiot-alarm
+          uri: lb://aiot-alarm
+          predicates:
+            - Path=/api/alarm/**
+          filters:
+            - StripPrefix=1
+        # 用户服务路由
+        - id: aiot-user
+          uri: lb://aiot-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+        # 可视化服务路由
+        - id: aiot-visual
+          uri: lb://aiot-visual
+          predicates:
+            - Path=/api/visual/**
+          filters:
+            - StripPrefix=1
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      # 默认过滤器
+      default-filters:
+        - DedupeResponseHeader=Vary Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+
+# Nacos配置中心
+spring.alicloud:
+  nacos:
+    server-addr: localhost:8848
+
+# Sentinel限流规则
+# 规则会在Nacos配置中心统一管理
+sentinel:
+  dashboard:
+    host: localhost
+    port: 8858
+
+# Actuator监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.aiot.gateway: DEBUG
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n'

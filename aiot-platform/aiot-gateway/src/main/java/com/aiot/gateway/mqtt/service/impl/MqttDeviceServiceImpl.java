@@ -6,16 +6,13 @@ import com.aiot.gateway.ratelimit.RateLimitService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.moquette.BrokerConstants;
-import io.moquette.persistence.MapDBPersistentStore;
-import io.moquette.server.Server;
-import io.moquette.server.config.MemoryConfig;
-import io.moquette.server.config.RetentionStrategy;
-import io.moquette.server.config.TopicAliasConfig;
+import io.moquette.broker.Server;
+import io.moquette.broker.config.MemoryConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Map;
@@ -105,30 +102,29 @@ public class MqttDeviceServiceImpl implements MqttDeviceService {
     public void initMqttServer() {
         try {
             // 创建服务器配置
-            MemoryConfig config = new MemoryConfig();
+            MemoryConfig config = new MemoryConfig(new java.util.Properties());
 
             // 设置端口
             config.setProperty(BrokerConstants.PORT_PROPERTY_NAME, String.valueOf(mqttConfig.getPort()));
 
             // 设置最大连接数
-            config.setProperty(BrokerConstants.MAX_CONNECTIONS_PROPERTY_NAME,
+            config.setProperty("max_connections",
                     String.valueOf(mqttConfig.getMaxConnections()));
 
             // 设置最大消息大小
-            config.setProperty(BrokerConstants.MAX_MESSAGE_SIZE_PROPERTY_NAME,
+            config.setProperty("max_message_size",
                     String.valueOf(mqttConfig.getMaxMessageSize()));
 
             // 设置心跳间隔
-            config.setProperty(BrokerConstants.HEARTBEAT_INTERVAL_PROPERTY_NAME,
+            config.setProperty("heartbeat_interval",
                     String.valueOf(mqttConfig.getHeartbeatInterval()));
 
             // 设置会话超时
-            config.setProperty(BrokerConstants.PERSISTENCE_TIMEOUT_PROPERTY_NAME,
+            config.setProperty("persistence_timeout",
                     String.valueOf(mqttConfig.getPersistenceTimeout()));
 
-            // 配置持久化存储
-            MapDBPersistentStore mapStore = new MapDBPersistentStore(new java.io.File("."));
-            config.setProperty(BrokerConstants.PERSISTENCE_PATH_PROPERTY_NAME, ".");
+            // 配置持久化存储路径
+            config.setProperty("persistence_path", ".");
 
             // 启用或禁用认证
             if (mqttConfig.getAuth().isEnabled()) {

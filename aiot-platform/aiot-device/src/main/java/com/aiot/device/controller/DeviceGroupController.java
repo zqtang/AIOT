@@ -2,7 +2,7 @@ package com.aiot.device.controller;
 
 import com.aiot.device.dto.*;
 import com.aiot.device.service.DeviceGroupService;
-import com.aiot.device.common.core.result.Result;
+import com.aiot.common.core.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

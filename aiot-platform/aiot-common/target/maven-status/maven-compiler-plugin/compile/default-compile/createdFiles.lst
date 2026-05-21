@@ -1,0 +1,15 @@
+com\aiot\common\kafka\config\KafkaConfig.class
+com\aiot\common\core\exception\BusinessException.class
+com\aiot\common\core\page\PageResult.class
+com\aiot\common\mybatis\config\MybatisPlusConfig.class
+com\aiot\common\core\page\PageRequest.class
+com\aiot\common\core\result\ResultCode.class
+com\aiot\common\core\exception\GlobalExceptionHandler.class
+com\aiot\common\AiotCommonApplication.class
+com\aiot\common\core\result\Result.class
+com\aiot\common\redis\config\RedisConfig.class
+com\aiot\common\mybatis\config\MybatisPlusConfig$1.class
+com\aiot\common\security\service\JwtTokenService.class
+com\aiot\common\redis\service\RedisService.class
+com\aiot\common\kafka\service\KafkaProducerService.class
+com\aiot\common\core\base\BaseEntity.class

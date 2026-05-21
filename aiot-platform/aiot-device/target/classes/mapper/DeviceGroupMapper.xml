@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aiot.device.mapper.DeviceGroupMapper">
+
+    <!-- 根据租户ID查询分组列表 -->
+    <select id="selectByTenantId" resultType="com.aiot.device.entity.DeviceGroup">
+        SELECT * FROM device_group
+        WHERE deleted = 0
+        AND tenant_id = #{tenantId}
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+
+    <!-- 根据分组编码查询分组 -->
+    <select id="selectByGroupCode" resultType="com.aiot.device.entity.DeviceGroup">
+        SELECT * FROM device_group
+        WHERE deleted = 0
+        AND group_code = #{groupCode}
+        AND tenant_id = #{tenantId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询子分组列表 -->
+    <select id="selectByParentId" resultType="com.aiot.device.entity.DeviceGroup">
+        SELECT * FROM device_group
+        WHERE deleted = 0
+        AND parent_id = #{parentId}
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,72 @@
+# AIOT OPC UA网关配置文件
+
+spring:
+  application:
+    name: aiot-gateway-opcua
+
+# OPC UA网关配置
+aiot:
+  opcua:
+    # OPC UA服务器端点URL
+    endpoint: opc.tcp://localhost:4840
+    # 连接超时时间（毫秒）
+    connection-timeout: 5000
+    # 会话超时时间（毫秒）
+    session-timeout: 60000
+    # 请求超时时间（毫秒）
+    request-timeout: 30000
+    # 线程池大小
+    thread-pool-size: 10
+    # 最大并发订阅数
+    max-subscriptions: 100
+    # 最大并发监控项数
+    max-monitored-items: 1000
+    # 发布间隔（毫秒）
+    publishing-interval: 1000
+    # 轮询间隔（毫秒）
+    poll-interval: 5000
+    # 安全策略配置
+    security-policy:
+      # 安全策略类型：None, Basic128Rsa15, Basic256, Basic256Rsa256
+      type: None
+      # 安全模式：None, Sign, SignAndEncrypt
+      mode: None
+    # 认证配置
+    auth:
+      # 认证模式：Anonymous, Username, Certificate
+      mode: Anonymous
+      # 用户名
+      username: opcuauser
+      # 密码
+      password: opcua123456
+      # 证书路径
+      certificate-path: classpath:certificates/client_cert.der
+      # 私钥路径
+      private-key-path: classpath:certificates/client_key.der
+    # 节点配置列表
+    nodes:
+      - node-id: "ns=2;s=Temperature"
+        name: 温度传感器
+        data-type: Double
+        enabled: true
+        sampling-interval: 1000
+      - node-id: "ns=2;s=Pressure"
+        name: 压力传感器
+        data-type: Double
+        enabled: true
+        sampling-interval: 1000
+      - node-id: "ns=2;s=Flow"
+        name: 流量传感器
+        data-type: Double
+        enabled: true
+        sampling-interval: 2000
+
+# 服务端口
+server:
+  port: 8083
+
+# 日志配置
+logging:
+  level:
+    com.aiot.gateway.opcua: DEBUG
+    org.eclipse.milo.opcua: INFO

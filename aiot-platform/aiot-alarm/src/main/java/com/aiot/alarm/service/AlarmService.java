@@ -3,6 +3,7 @@ package com.aiot.alarm.service;
 import com.aiot.alarm.dto.AlarmRuleCreateDTO;
 import com.aiot.alarm.dto.AlarmRuleDetailDTO;
 import com.aiot.alarm.dto.AlarmRecordDetailDTO;
+import com.aiot.alarm.dto.AlarmStatisticsDTO;
 import com.aiot.common.core.page.PageResult;
 
 import java.util.List;

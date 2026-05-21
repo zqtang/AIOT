@@ -2,6 +2,7 @@ package com.aiot.user.service;
 
 import com.aiot.user.dto.RoleCreateDTO;
 import com.aiot.user.dto.RoleDetailDTO;
+import com.aiot.user.dto.RoleUpdateDTO;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public interface RoleService {
      * @param id 角色ID
      * @param dto 更新请求
      */
-    void updateRole(Long id, RoleCreateDTO dto);
+    void updateRole(Long id, RoleUpdateDTO dto);
     
     /**
      * 删除角色

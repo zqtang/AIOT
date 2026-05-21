@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aiot.device.mapper.DeviceMapper">
+
+    <!-- 设备分页查询 -->
+    <select id="selectDevicePage" resultType="com.aiot.device.entity.Device">
+        SELECT * FROM device
+        WHERE deleted = 0
+        <if test="tenantId != null">
+            AND tenant_id = #{tenantId}
+        </if>
+        <if test="deviceName != null and deviceName != ''">
+            AND device_name LIKE CONCAT('%', #{deviceName}, '%')
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据设备序列号查询设备 -->
+    <select id="selectByDeviceSn" resultType="com.aiot.device.entity.Device">
+        SELECT * FROM device
+        WHERE deleted = 0
+        AND device_sn = #{deviceSn}
+        AND tenant_id = #{tenantId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询分组下的设备数量 -->
+    <select id="countByGroupId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM device
+        WHERE deleted = 0
+        AND group_id = #{groupId}
+    </select>
+
+</mapper>

@@ -2,6 +2,7 @@ package com.aiot.user.service.impl;
 
 import com.aiot.user.dto.RoleCreateDTO;
 import com.aiot.user.dto.RoleDetailDTO;
+import com.aiot.user.dto.RoleUpdateDTO;
 import com.aiot.user.entity.SysRole;
 import com.aiot.user.mapper.SysRoleMapper;
 import com.aiot.user.service.RoleService;
@@ -66,7 +67,7 @@ public class RoleServiceImpl implements RoleService {
     
     @Override
     @Transactional
-    public void updateRole(Long id, RoleCreateDTO dto) {
+    public void updateRole(Long id, RoleUpdateDTO dto) {
         SysRole role = sysRoleMapper.selectById(id);
         if (role == null) {
             throw new BusinessException("角色不存在");

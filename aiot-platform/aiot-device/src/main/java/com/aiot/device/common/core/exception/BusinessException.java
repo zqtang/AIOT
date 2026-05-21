@@ -1,25 +1,15 @@
 package com.aiot.device.common.core.exception;
 
-import com.aiot.device.common.core.result.ResultCode;
+import com.aiot.common.core.result.ResultCode;
 import lombok.Getter;
 
-/**
- * 业务异常类
- * 用于处理业务逻辑中的异常情况
- */
 @Getter
 public class BusinessException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 错误码
-     */
     private final Integer code;
 
-    /**
-     * 错误消息
-     */
     private final String message;
 
     public BusinessException(Integer code, String message) {
